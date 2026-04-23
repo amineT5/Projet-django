@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche de Paie — Gestion RH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080f1e;
+            --glass: rgba(255,255,255,0.05);
+            --glass-b: rgba(255,255,255,0.1);
+            --accent: #6ee7f7;
+            --accent2: #818cf8;
+            --accent3: #34d399;
+            --danger: #f87171;
+            --text: #e8eeff;
+            --muted: rgba(232,238,255,0.45);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0;
+            background:
+                radial-gradient(ellipse 70% 60% at 10% 10%, rgba(99,102,241,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 70% at 90% 90%, rgba(6,182,212,0.1) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .topnav {
+            background: rgba(8,15,30,0.9);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            backdrop-filter: blur(16px);
+            padding: 14px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem; font-weight: 700;
+            background: linear-gradient(135deg, var(--text), var(--accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+
+        .btn-nav {
+            background: var(--glass); border: 1px solid var(--glass-b);
+            color: var(--text); border-radius: 10px;
+            padding: 8px 16px; font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; gap: 8px;
+            text-decoration: none;
+        }
+        .btn-nav:hover { background: rgba(255,255,255,0.09); color: var(--accent); }
+
+        .btn-print {
+            background: linear-gradient(135deg, var(--accent2), var(--accent));
+            border: none; color: #fff; border-radius: 10px;
+            padding: 9px 20px; font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem; font-weight: 500; cursor: pointer;
+            transition: all 0.25s; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 20px rgba(110,231,247,0.25);
+        }
+        .btn-print:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(110,231,247,0.4); }
+
+        .page-wrap {
+            max-width: 1100px; margin: 0 auto; padding: 32px 24px;
+            display: grid; grid-template-columns: 340px 1fr; gap: 24px;
+            position: relative; z-index: 1;
+        }
+
+        .form-panel {
+            background: var(--glass);
+            border: 1px solid var(--glass-b);
+            border-radius: 24px; padding: 28px;
+            backdrop-filter: blur(16px);
+            height: fit-content;
+            position: sticky; top: 90px;
+        }
+
+        .form-panel::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .panel-ttl {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem; font-weight: 700;
+            margin-bottom: 22px;
+            display: flex; align-items: center; gap: 10px;
+            color: var(--accent);
+        }
+
+        .field-lbl {
+            display: block; font-size: 0.7rem; font-weight: 500;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 8px;
+        }
+
+        .glass-inp {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 12px; color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+            padding: 11px 14px; margin-bottom: 16px;
+            transition: all 0.2s; outline: none;
+        }
+        .glass-inp:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(110,231,247,0.1);
+        }
+        .glass-inp option { background: #0d1530; }
+
+        .btn-generate {
+            width: 100%; padding: 13px;
+            background: linear-gradient(135deg, var(--accent2), var(--accent));
+            border: none; border-radius: 12px; color: #fff;
+            font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+            font-weight: 500; cursor: pointer; transition: all 0.25s;
+            box-shadow: 0 4px 20px rgba(110,231,247,0.2);
+        }
+        .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(110,231,247,0.35); }
+
+        .fiche-preview {
+            background: var(--glass);
+            border: 1px solid var(--glass-b);
+            border-radius: 24px; backdrop-filter: blur(16px);
+            overflow: hidden;
+        }
+
+        .empty-state {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 80px 40px; text-align: center;
+        }
+
+        .empty-icon {
+            width: 80px; height: 80px;
+            background: rgba(110,231,247,0.08);
+            border: 1px solid rgba(110,231,247,0.15);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: 8px; }
+        .empty-state p { color: var(--muted); font-size: 0.875rem; }
+
+        .fiche-document {
+            padding: 40px 48px;
+        }
+
+        .fiche-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 36px; padding-bottom: 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .company-info .company-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--text), var(--accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .company-info p { color: var(--muted); font-size: 0.82rem; line-height: 1.8; }
+
+        .fiche-meta {
+            text-align: right;
+        }
+
+        .fiche-badge {
+            background: linear-gradient(135deg, rgba(110,231,247,0.15), rgba(129,140,248,0.12));
+            border: 1px solid rgba(110,231,247,0.2);
+            border-radius: 12px; padding: 10px 20px;
+            display: inline-block; margin-bottom: 12px;
+        }
+
+        .fiche-badge .label { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+        .fiche-badge .value { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--accent); }
+
+        .fiche-num { color: var(--muted); font-size: 0.78rem; font-family: 'DM Mono', monospace; }
+
+        .emp-info-band {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px; padding: 20px 24px;
+            margin-bottom: 28px;
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item .info-lbl {
+            font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 4px;
+        }
+        .info-item .info-val {
+            font-size: 0.9rem; font-weight: 500; color: var(--text);
+        }
+
+        .salary-section { margin-bottom: 24px; }
+
+        .section-ttl {
+            font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--accent);
+            margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+        }
+        .section-ttl::after { content: ''; flex: 1; height: 1px; background: rgba(110,231,247,0.2); }
+
+        .salary-table { width: 100%; border-collapse: collapse; }
+
+        .salary-table tr td {
+            padding: 11px 16px; font-size: 0.875rem;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .salary-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .salary-table .label-col { color: var(--text); }
+        .salary-table .base-col  { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.82rem; }
+        .salary-table .amount-col { text-align: right; font-family: 'DM Mono', monospace; font-weight: 500; }
+
+        .positive { color: var(--accent3); }
+        .negative { color: var(--danger); }
+
+        .net-box {
+            background: linear-gradient(135deg, rgba(52,211,153,0.1), rgba(110,231,247,0.08));
+            border: 1px solid rgba(52,211,153,0.2);
+            border-radius: 16px; padding: 22px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 24px;
+        }
+
+        .net-label { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+        .net-label strong { display: block; font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+        .net-amount { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--accent3); }
+        .net-amount span { font-size: 1rem; font-weight: 500; margin-left: 4px; }
+
+        .signature-row {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 32px; margin-top: 36px; padding-top: 28px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .sig-box { text-align: center; }
+        .sig-line {
+            border-bottom: 1px dashed rgba(255,255,255,0.15);
+            margin: 40px 0 10px;
+        }
+        .sig-label { color: var(--muted); font-size: 0.78rem; }
+
+        .fiche-actions {
+            display: flex; gap: 12px; justify-content: flex-end;
+            padding: 20px 48px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        @media print {
+            body { background: #fff !important; color: #111 !important; }
+            body::before { display: none; }
+            .topnav, .form-panel, .fiche-actions { display: none !important; }
+            .page-wrap { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+            .fiche-preview { border: none; background: #fff; }
+            .fiche-document { padding: 20px; }
+            .company-info .company-name { -webkit-text-fill-color: #111 !important; color: #111 !important; }
+            .info-item .info-val { color: #111 !important; }
+            .section-ttl { color: #555 !important; }
+            .positive { color: #16a34a !important; }
+            .negative { color: #dc2626 !important; }
+            .net-amount { color: #16a34a !important; }
+            .salary-table tr td { color: #222 !important; }
+            .net-box { border: 1px solid #ddd !important; background: #f9fafb !important; }
+            .emp-info-band { background: #f9fafb !important; border: 1px solid #ddd !important; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <a href="{% url 'dashboard' %}" class="nav-brand"><i class="fas fa-layer-group me-2"></i>GestionRH</a>
+    <div class="nav-links">
+        <a href="{% url 'dashboard' %}" class="btn-nav"><i class="fas fa-arrow-left"></i> Retour</a>
+        {% if selected %}
+        <button class="btn-print" onclick="saveFiche()"><i class="fas fa-save"></i> Sauvegarder</button>
+        <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Imprimer</button>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="page-wrap">
+    <div class="form-panel" style="position:relative;">
+        <div class="panel-ttl"><i class="fas fa-sliders"></i> Paramètres</div>
+
+        <form method="POST" id="ficheForm">
+            {% csrf_token %}
+            <label class="field-lbl">Sélectionner un Employé</label>
+            <select name="emp_id" class="glass-inp" required onchange="this.form.submit()">
+                <option value="">-- Choisir un employé --</option>
+                {% for e in employees %}
+                <option value="{{ e.id }}" {% if selected and selected.id == e.id %}selected{% endif %}>
+                    {{ e.first_name }} {{ e.last_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label class="field-lbl">Mois & Année</label>
+            <input type="month" name="mois" value="{{ mois }}" class="glass-inp">
+
+            <label class="field-lbl">Indemnité Transport (DT)</label>
+            <input type="number" name="transport" value="{{ transport }}" class="glass-inp" step="0.01" min="0">
+
+            <label class="field-lbl">Prime Exceptionnelle (DT)</label>
+            <input type="number" name="prime" value="{{ prime }}" class="glass-inp" step="0.01" min="0">
+
+            <button type="submit" class="btn-generate">
+                <i class="fas fa-magic me-2"></i> Générer la Fiche
+            </button>
+        </form>
+
+        {% if selected %}
+        <div style="margin-top:20px;padding:16px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.15);border-radius:12px;">
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;">Résumé</div>
+            <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+                <span style="color:var(--muted);">Salaire Brut</span>
+                <span>{{ brut|floatformat:3 }} DT</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+                <span style="color:var(--muted);">Déductions</span>
+                <span style="color:var(--danger);">-{{ deductions|floatformat:3 }} DT</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.95rem;font-weight:600;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);">
+                <span>Net à Payer</span>
+                <span style="color:var(--accent3);">{{ net|floatformat:3 }} DT</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="fiche-preview" id="ficheDoc">
+        {% if not selected %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+            <h3>Aucune fiche sélectionnée</h3>
+            <p>Choisissez un employé et un mois pour générer et visualiser la fiche de paie.</p>
+        </div>
+        {% else %}
+        <div class="fiche-document">
+            <div class="fiche-header">
+                <div class="company-info">
+                    <div class="company-name">Société AmineDev</div>
+                    <p>
+                        123 Avenue Habib Bourguiba, Tunis 1000<br>
+                        Tél : +216 71 000 000<br>
+                        MF : 123456789<br>
+                        RIB : 12 345 1234567890123 67
+                    </p>
+                </div>
+                <div class="fiche-meta">
+                    <div class="fiche-badge">
+                        <div class="label">Bulletin de Salaire</div>
+                        <div class="value">{{ mois }}</div>
+                    </div>
+                    <div class="fiche-num">Réf : FP-{{ selected.id }}-{% now "Ymd" %}</div>
+                </div>
+            </div>
+
+            <div class="emp-info-band">
+                <div class="info-item">
+                    <div class="info-lbl">Nom Complet</div>
+                    <div class="info-val">{{ selected.first_name }} {{ selected.last_name }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-lbl">Département</div>
+                    <div class="info-val">{{ selected.department.name|default:"N/A" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-lbl">Matricule</div>
+                    <div class="info-val" style="font-family:'DM Mono',monospace;">EMP-{{ selected.id|stringformat:"04d" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-lbl">Période</div>
+                    <div class="info-val">{{ mois }}-01</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-lbl">Date de Génération</div>
+                    <div class="info-val">{% now "d/m/Y" %}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-lbl">Mode de Paiement</div>
+                    <div class="info-val">Virement Bancaire</div>
+                </div>
+            </div>
+
+            <div class="salary-section">
+                <div class="section-ttl">Gains</div>
+                <table class="salary-table">
+                    <tr>
+                        <td class="label-col">Salaire de Base</td>
+                        <td class="base-col">Mensuel</td>
+                        <td class="amount-col positive">{{ brut|floatformat:3 }} DT</td>
+                    </tr>
+                    <tr>
+                        <td class="label-col">Indemnité de Transport</td>
+                        <td class="base-col">Forfait</td>
+                        <td class="amount-col positive">{{ transport|floatformat:3 }} DT</td>
+                    </tr>
+                    {% if prime > 0 %}
+                    <tr>
+                        <td class="label-col">Prime Exceptionnelle</td>
+                        <td class="base-col">-</td>
+                        <td class="amount-col positive">{{ prime|floatformat:3 }} DT</td>
+                    </tr>
+                    {% endif %}
+                    <tr style="font-weight:600;border-top:1px solid rgba(255,255,255,0.1);">
+                        <td class="label-col">Total Brut</td>
+                        <td></td>
+                        <td class="amount-col positive">{{ brut|add:transport|add:prime|floatformat:3 }} DT</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="salary-section">
+                <div class="section-ttl">Déductions</div>
+                <table class="salary-table">
+                    <tr>
+                        <td class="label-col">CNSS Salarié</td>
+                        <td class="base-col">9,18% × {{ brut|floatformat:3 }}</td>
+                        <td class="amount-col negative">-{{ cnss|floatformat:3 }} DT</td>
+                    </tr>
+                    <tr>
+                        <td class="label-col">IRPP (Impôt sur le Revenu)</td>
+                        <td class="base-col">Barème progressif</td>
+                        <td class="amount-col negative">-{{ irpp|floatformat:3 }} DT</td>
+                    </tr>
+                    <tr style="font-weight:600;border-top:1px solid rgba(255,255,255,0.1);">
+                        <td class="label-col">Total Déductions</td>
+                        <td></td>
+                        <td class="amount-col negative">-{{ deductions|floatformat:3 }} DT</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="net-box">
+                <div class="net-label">
+                    Net à Payer
+                    <strong>Au titre de {{ mois }}</strong>
+                </div>
+                <div class="net-amount">{{ net|floatformat:3 }}<span>DT</span></div>
+            </div>
+
+            <div class="signature-row">
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <div class="sig-label">Signature Employeur</div>
+                </div>
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <div class="sig-label">Signature Employé</div>
+                </div>
+            </div>
+
+            <div style="text-align:center;margin-top:24px;color:var(--muted);font-size:0.72rem;letter-spacing:0.06em;">
+                Ce bulletin de salaire est établi conformément au Code du Travail Tunisien • Document généré automatiquement le {% now "d/m/Y à H:i" %}
+            </div>
+        </div>
+
+        <div class="fiche-actions">
+    <form method="POST" action="{% url 'save_fiche_paie' %}" style="margin:0;display:inline;" id="saveForm">
+        {% csrf_token %}
+        <input type="hidden" name="emp_id" value="{{ selected.id }}">
+        <input type="hidden" name="mois" value="{{ mois }}">
+        <input type="hidden" name="brut" value="{{ brut|stringformat:'.2f' }}">
+        <input type="hidden" name="deductions" value="{{ deductions|stringformat:'.2f' }}">
+        <input type="hidden" name="net" value="{{ net|stringformat:'.2f' }}">
+        <button type="submit" class="btn-nav" style="font-size:0.85rem;">
+            <i class="fas fa-cloud-arrow-up"></i> Enregistrer dans la BDD
+        </button>
+    </form>
+    <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Imprimer / PDF</button>
+</div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function saveFiche() {
+    document.getElementById('saveForm').submit();
+}
+</script>
+</body>
+</html>
